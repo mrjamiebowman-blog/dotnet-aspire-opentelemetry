@@ -23,10 +23,6 @@ public static class Builder
 
     public static IServiceCollection ConfigureOpenTelemetry(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
-        // honeycomb
-        var honeycombOptions = configuration.GetHoneycombOptions();
-        var honeyCombApiKey = configuration["Honeycomb:ApiKey"];
-
         // open telemetry
         var resource = ResourceBuilder
             .CreateDefault()
@@ -44,7 +40,6 @@ public static class Builder
 
                 builder.SetResourceBuilder(resource)
                        .AddSource(OTel.ActivitySource.Name)
-                       .AddHoneycomb(honeycombOptions)
                        //.AddCommonInstrumentations()
                        //.AddAspNetCoreInstrumentation()
                        .AddHttpClientInstrumentation()
@@ -62,13 +57,6 @@ public static class Builder
                        .AddOtlpExporter(opt =>
                        {
                            opt.Endpoint = new Uri("http://localhost:4317");
-                       })
-
-                       /* honeycomb.io */
-                       .AddOtlpExporter(option => {
-                            option.Endpoint = new Uri("https://api.honeycomb.io/v1/traces");
-                            option.Headers = $"x-honeycomb-team={honeyCombApiKey}";
-                            option.Protocol = OtlpExportProtocol.HttpProtobuf;
                        });
             })
             // metrics
@@ -118,7 +106,7 @@ public static class Builder
         }
 
         // register tracer so it can be injected into other components(eg Controllers)
-        services.AddSingleton(TracerProvider.Default.GetTracer(honeycombOptions.ServiceName));
+        services.AddSingleton(TracerProvider.Default.GetTracer(OTel.ServiceName));
 
         return services;
     }

@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using MrJB.OTel.Console.Subscribers;
 using MrJB.OTel.Console;
-using OpenTelemetry.Exporter;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
@@ -21,10 +20,6 @@ public static class Builder
 
     public static IServiceCollection ConfigureOpenTelemetry(this IServiceCollection services, IConfiguration configuration)
     {
-        // honeycomb
-        var honeycombOptions = configuration.GetHoneycombOptions();
-        var honeyCombApiKey = configuration["HoneyComb:ApiKey"];
-
         // open telemetry
         var resource = ResourceBuilder
             .CreateDefault()
@@ -35,17 +30,10 @@ public static class Builder
         services.AddOpenTelemetry().WithTracing(builder => builder
             .SetResourceBuilder(resource)
             .AddSource(OTel.ActivitySource.Name)
-            .AddHoneycomb(honeycombOptions)
-            //.AddCommonInstrumentations()
-            .AddOtlpExporter(option =>
-            {
-                option.Endpoint = new Uri("https://api.honeycomb.io/v1/traces");
-                option.Headers = $"x-honeycomb-team={honeyCombApiKey}";
-                option.Protocol = OtlpExportProtocol.HttpProtobuf;
-            }));
+            .AddOtlpExporter());
 
         // register tracer so it can be injected into other components(eg Controllers)
-        services.AddSingleton(TracerProvider.Default.GetTracer(honeycombOptions.ServiceName));
+        services.AddSingleton(TracerProvider.Default.GetTracer(OTel.ServiceName));
 
         return services;
     }

@@ -34,11 +34,6 @@ public class ConfigurationBuilderTests
         // configuration builder
         var config = new
         {
-            HoneyComb = new HoneyCombConfiguration()
-            {
-                ServiceName = "service-name",
-                ApiKey = "api-key"
-            },
             ApplicationInsights = new ApplicationInsightsConfiguration()
             {
                 ConnectionString = "connection-string",
